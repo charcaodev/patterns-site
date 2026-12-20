@@ -198,7 +198,17 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 @media(max-width:860px){.prb{grid-template-columns:minmax(0,1fr);overflow:auto}.split{display:none}.prb.min .desc{visibility:visible;padding:20px max(3vw,16px)}.desc{border-bottom:1px solid var(--line);overflow:visible}.work{min-height:auto}.edw{min-height:300px}#out{min-height:160px}}
 </style>
 <style>
-#workspace{display:grid;grid-template-rows:minmax(140px,var(--codeRows,55fr)) 20px auto minmax(100px,var(--testRows,45fr));gap:0;overflow:auto}
+#workspace{display:grid;container-type:inline-size;grid-template-rows:auto minmax(140px,var(--codeRows,55fr)) 20px auto minmax(100px,var(--testRows,45fr));gap:0;overflow:auto}
+.editor-actions{padding-bottom:10px}
+.editor-actions .lang{margin-left:auto}
+#brst{display:grid;place-items:center;aspect-ratio:1;padding:0}
+@container (max-width:400px){
+  .editor-actions{gap:5px}
+  .editor-actions :is(.run,.lang){font-size:12px;padding-inline:6px}
+}
+@container (max-width:310px){
+  .editor-actions :is(.run,.lang){padding-inline:3px}
+}
 #workspace .edw,#workspace #out{min-height:0}
 #workspace #out{border-top:0;border-radius:0 0 10px 10px}
 .controls{padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0}
@@ -226,7 +236,7 @@ body.sizing-editor,body.sizing-editor *{cursor:row-resize!important;user-select:
 }
 #pr.expanded .prb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
 #pr.expanded :is(.desc,.split,#heightSplit,#out){display:none}
-#pr.expanded #workspace{grid-template-rows:minmax(120px,1fr) auto;min-height:0;gap:12px}
+#pr.expanded #workspace{grid-template-rows:auto minmax(120px,1fr) auto;min-height:0;gap:12px}
 #pr.expanded .controls{border-radius:10px}
 #bcustom[aria-expanded=true]{color:var(--coText);background:var(--coSoft);border-color:var(--co)}
 #comment{font:inherit;color:var(--mute);background:none;border:0;padding:0;cursor:pointer}
@@ -284,14 +294,20 @@ body.sizing-editor,body.sizing-editor *{cursor:row-resize!important;user-select:
 <div class="desc" id="prd"></div>
 <div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="prd" aria-label="Resize the problem description" aria-valuemin="0" aria-valuemax="75" title="Drag to resize · double-click to hide or show the description"></div>
 <div class="work" id="workspace">
+<div class="bar2 editor-actions" role="group" aria-label="Editor actions">
+<button class="run" id="brun">Run examples</button>
+<button class="run pri" id="bsub">Submit</button>
+<button class="run" id="brst" aria-label="Reset code" title="Reset code">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/>
+</svg>
+</button>
+<select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select>
+</div>
 <div class="edw"><pre id="ln" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your solution in Python"></textarea></div>
 <div id="heightSplit" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="ed" aria-label="Resize editor height" aria-valuemin="15" aria-valuemax="85" title="Drag to resize the editor · double-click to reset"></div>
 <div class="bar2 controls" role="group" aria-label="Practice controls">
-<select class="lang" id="lang" aria-label="Language"><option value="py">Python 3</option><option value="js">JavaScript</option></select>
-<button class="run" id="brun">Run examples</button>
 <button class="run" id="bcustom" aria-expanded="false" aria-controls="custom" disabled>Custom input</button>
-<button class="run pri" id="bsub">Submit</button>
-<button class="run" id="brst">Reset code</button>
 <span class="hint"><span id="pys"></span> · <span class="keys">Ctrl+Enter runs · Tab indents · </span><button id="comment" type="button" aria-keyshortcuts="Control+/ Meta+/" title="Toggle comments on the selected lines or current line">Toggle comment (<span id="commentKey">Ctrl+/</span>)</button><span class="keys"> · <span id="lhint">print()</span> shows below</span></span>
 </div>
 <div id="out">
