@@ -14,19 +14,37 @@ function treePreview(values, name, escapeHtml) {
     }
   }
 
-  // Inorder positions keep lone children on the correct side of their parent.
   const radius = Math.min(48, Math.max(16, ...nodes.map(n => String(n.value).length * 4 + 6)));
   const gap = radius + 10;
-  let column = 0;
-  function position(node) {
-    if (!node) return;
-    position(node.left);
-    node.x = gap * (++column);
-    node.y = gap + node.depth * (2 * radius + 26);
-    position(node.right);
+  // Measure each subtree's horizontal bounds per row relative to its root.
+  // Separate siblings just enough to keep every shared row clear.
+  function layout(node) {
+    const left = node.left ? layout(node.left) : [];
+    const right = node.right ? layout(node.right) : [];
+    let offset = gap;
+    for (let i = 0; i < Math.min(left.length, right.length); i++) {
+      offset = Math.max(offset, gap + (left[i].max - right[i].min) / 2);
+    }
+    node.offset = offset;
+    const rows = [{min: 0, max: 0}];
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+      rows.push({
+        min: left[i] ? left[i].min - offset : right[i].min + offset,
+        max: right[i] ? right[i].max + offset : left[i].max - offset
+      });
+    }
+    return rows;
   }
-  position(nodes[0]);
-  const width = (column + 1) * gap, height = nodes.at(-1).y + gap;
+
+  const bounds = layout(nodes[0]);
+  const center = gap + Math.max(...bounds.map(row => Math.max(-row.min, row.max)));
+  nodes[0].x = center;
+  for (const node of nodes) {
+    node.y = gap + node.depth * (2 * radius + 26);
+    if (node.left) node.left.x = node.x - node.offset;
+    if (node.right) node.right.x = node.x + node.offset;
+  }
+  const width = center * 2, height = nodes.at(-1).y + gap;
   const edges = nodes.map(n => [n.left, n.right].map(child => child ?
     `<line x1="${n.x}" y1="${n.y}" x2="${child.x}" y2="${child.y}"/>` : "").join("")).join("");
   const labels = nodes.map(({x,y,value}) => {
