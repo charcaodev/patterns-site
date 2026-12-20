@@ -164,6 +164,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .desc p{margin:0 0 14px;max-width:70ch}
 .desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
 .ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.tree-view{overflow:auto;max-height:280px;margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);text-align:center;color:var(--mute);font:12px/2 Inter,sans-serif;white-space:normal}
 .ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
 .work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
 .edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
@@ -303,6 +304,7 @@ body.sizing-editor,body.sizing-editor *{cursor:row-resize!important;user-select:
 </div>
 </div></div></div>
 
+<script src="tree-preview.js"></script>
 <script src="runner-config.js"></script>
 <script>
 {
@@ -403,8 +405,13 @@ function starter(d){
 /* put the saved (or starter) code for this problem and language in the editor, caret on the first blank body line */
 function loadCode(){if(!cur)return;ed.value=store.get(codeKey(cur.id))||starter(cur.d);hl();ed.focus();
   const m=/\n( +)\n/.exec(ed.value),k=m?m.index+1+m[1].length:0;ed.setSelectionRange(k,k);histReset()}
+function exampleTrees(d,[args,result]){
+  const trees=d.params.flatMap(([name,type],i)=>type==="TreeNode"?[[name,args[i]]]:[]);
+  if(d.ret==="TreeNode")trees.push(["Output",result]);
+  return trees.map(([name,values])=>`<div class="tree-view">${esc(name)}<br>${treePreview(values,name,esc)}</div>`).join("");
+}
 function descHTML(d){
-  const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}</div>`).join("");
+  const ex=d.tests.slice(0,d.ex).map((t,i)=>`<div class="ex"><b>Example ${i+1}</b>\n${esc(d.params.map((p,j)=>p[0]+" = "+fmt(t[0][j],300)).join(", "))}\n<b>Output:</b> ${esc(fmt(t[1],300))}${exampleTrees(d,t)}</div>`).join("");
   return md(d.text)+ex+`<p class="muted">${d.tests.length} tests in total. ${d.cmp==="sorted"?"Order of the returned list does not matter.":d.cmp==="float"?"Answers within 1e-5 are accepted.":""}</p>`}
 function openP(id){
   const meta=P.find(p=>p[0]===id);if(!meta||!SV.has(id))return;
@@ -706,6 +713,22 @@ function loadCustomFields(id,d){
     field.value=typeof draft?.[i]==="string"?draft[i]:example;
     label.append(field);
     fields.append(label);
+    if((d.params[i]?.[1]??d.ret)==="TreeNode"){
+      const preview=document.createElement("div");
+      preview.className="tree-view";
+      fields.append(preview);
+      const valid=valueValidator("TreeNode",d.tests.map(([args,result])=>i===d.params.length?result:args[i]));
+      function update(){
+        preview.hidden=!field.value.trim();
+        if(preview.hidden)return;
+        let values;
+        try{values=JSON.parse(field.value)}catch{}
+        if(valid(values))preview.innerHTML=treePreview(values,name,esc);
+        else preview.textContent="Enter a level-order array with null for missing children.";
+      }
+      field.addEventListener("input",update);
+      update();
+    }
   });
 }
 function valueValidator(type,samples){
