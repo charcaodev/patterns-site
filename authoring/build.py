@@ -164,7 +164,7 @@ def card(key, href, blurb):
             f'<div class="dots" role="img" aria-label="{cnt["E"]} easy, {cnt["M"]} medium, {cnt["H"]} hard">{bar}</div>'
             f'<p class="foot"><span>{n} problems · {nc} {unit}</span><a class="rml" href="{key}-learn.html">Learn</a><a class="rml" href="{key}-roadmap.html">Roadmap</a></p></div>')
 
-THEME_HEAD = '<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>'
+THEME_HEAD = '<script src="progress.js"></script><script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>'
 THEME_JS = '<script>{const thb=document.getElementById("theme");\nconst curT=()=>document.documentElement.dataset.theme||"dark";\nconst setT=()=>{thb.textContent=curT()==="dark"?"Light":"Dark";thb.setAttribute("aria-label","Switch to "+thb.textContent.toLowerCase()+" theme")};setT();\nthb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("dpTheme",n)}catch(e){}setT()})}</script>'
 
 home = f"""<!DOCTYPE html>
@@ -186,6 +186,12 @@ home = f"""<!DOCTYPE html>
 <header class="band hero home-hero"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
 <p>Pick a topic, learn its patterns in order, and solve problems right here. The offline app also supports Java and C++.</p>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px">
+<button class="theme" style="margin:0" id="export-progress">Export progress</button>
+<button class="theme" style="margin:0" id="import-progress">Import progress</button>
+<input hidden type="file" id="progress-file" accept=".json,application/json">
+<span id="progress-status" role="status" style="font-size:13px;color:var(--mute)">JSON backup of completed problems, code and custom inputs</span>
+</div>
 </div></header>
 <main class="band home"><div class="wrap topics">
 {card("dp", "dp.html", "Build answers from overlapping subproblems.")}

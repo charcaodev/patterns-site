@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import secrets
 import signal
@@ -278,6 +279,63 @@ def problem_index():
     return entries
 
 
+PROGRESS_FILE = Path.home() / ".patterns-site" / "progress.json"
+PROGRESS_LOCK = threading.Lock()
+PROGRESS_LIMIT = 16 * 1024 * 1024
+
+
+def validate_entries(entries, patch=False):
+    if not isinstance(entries, dict):
+        raise ValueError("Invalid progress")
+    for key, value in entries.items():
+        if not re.fullmatch(r"dp(Done|Py|Js|Java|Cpp|Custom):[1-9][0-9]*", key):
+            raise ValueError("Invalid key")
+        if patch and value is None:
+            continue
+        if key.startswith("dpDone:"):
+            if value is not True:
+                raise ValueError("Invalid completion")
+        elif not isinstance(value, str):
+            raise ValueError("Invalid draft")
+        elif key.startswith("dpCustom:"):
+            fields = json.loads(value)
+            if not isinstance(fields, list) or not all(isinstance(v, str) for v in fields):
+                raise ValueError("Invalid input")
+
+
+def read_progress():
+    try:
+        data = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {"version": 1, "entries": {}}
+    if not isinstance(data, dict) or data.get("version") != 1 or "entries" not in data:
+        raise ValueError("Unsupported progress file")
+    validate_entries(data["entries"])
+    return data
+
+
+def update_progress(changes):
+    validate_entries(changes, patch=True)
+    with PROGRESS_LOCK:
+        data = read_progress()
+        for key, value in changes.items():
+            if value is None:
+                data["entries"].pop(key, None)
+            else:
+                data["entries"][key] = value
+        body = json.dumps(data, ensure_ascii=False, indent=2).encode()
+        if len(body) > PROGRESS_LIMIT:
+            raise ValueError("Progress file too large")
+        PROGRESS_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=PROGRESS_FILE.parent, delete=False) as tmp:
+            try:
+                tmp.write(body)
+                tmp.close()
+                os.replace(tmp.name, PROGRESS_FILE)
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SITE), **kwargs)
@@ -324,6 +382,13 @@ class Handler(SimpleHTTPRequestHandler):
             if target.suffix == ".html" and target.is_file():
                 tag = f'<meta name="local-judge-token" content="{self.server.token}">'
                 html = target.read_text(encoding="utf-8").replace("</head>", tag + "\n</head>", 1)
+                try:
+                    snapshot = json.dumps(read_progress()).replace("<", "\\u003c")
+                except (OSError, ValueError, RecursionError):
+                    snapshot = "null"
+                html = html.replace('<script src="progress.js">',
+                                    f'<script type="application/json" id="offline-progress">{snapshot}</script>'
+                                    '<script src="progress.js">', 1)
                 self.send_data(html.encode(), "text/html; charset=utf-8")
                 return None
         return super().send_head()
@@ -338,7 +403,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
 
     def do_POST(self):
-        if self.path != "/judge":
+        if self.path not in ("/judge", "/progress"):
             self.send_error(404)
             return
         if (not self.allowed_host() or self.headers.get("Origin") != self.server.origin
@@ -348,6 +413,16 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", 0))
+            if self.path == "/progress":
+                if not 0 < length <= PROGRESS_LIMIT:
+                    raise ValueError("Invalid request size")
+                try:
+                    update_progress(json.loads(self.rfile.read(length)))
+                except OSError:
+                    self.send_error(500)
+                    return
+                self.send_data(b'{}')
+                return
             if not 0 < length <= 256_000:
                 raise ValueError("Invalid request size")
             request = json.loads(self.rfile.read(length))
