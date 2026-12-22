@@ -164,6 +164,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .desc p{margin:0 0 14px;max-width:70ch}
 .desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
 .ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.tree-view{overflow:auto;max-height:280px;margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);text-align:center;color:var(--mute);font:12px/2 Inter,sans-serif;white-space:normal}
 .ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
 .work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
 .edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
@@ -214,7 +215,7 @@ background:linear-gradient(180deg,var(--raise),var(--panel) 60%);transition:bord
 .hero.home-hero{padding-bottom:36px}
 main.home{padding-top:0}
 </style>
-<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="progress.js"></script><script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <nav class="top" aria-label="Site"><div class="wrap">
@@ -224,6 +225,12 @@ main.home{padding-top:0}
 <header class="band hero home-hero"><div class="wrap">
 <h1>LeetCode problems, sorted by pattern</h1>
 <p>Pick a topic, learn its patterns in order, and solve problems right here. The offline app also supports Java and C++.</p>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px">
+<button class="theme" style="margin:0" id="export-progress">Export progress</button>
+<button class="theme" style="margin:0" id="import-progress">Import progress</button>
+<input hidden type="file" id="progress-file" accept=".json,application/json">
+<span id="progress-status" role="status" style="font-size:13px;color:var(--mute)">JSON backup of completed problems, code and custom inputs</span>
+</div>
 </div></header>
 <main class="band home"><div class="wrap topics">
 <div class="topic"><h2><a class="stretch" href="dp.html">Dynamic programming</a></h2><p>Build answers from overlapping subproblems.</p><div class="dots" role="img" aria-label="14 easy, 333 medium, 340 hard"><i class="ie" style="width:2.04%"></i><i class="im" style="width:48.47%"></i><i class="ih" style="width:49.49%"></i></div><p class="foot"><span>687 problems · 23 patterns</span><a class="rml" href="dp-learn.html">Learn</a><a class="rml" href="dp-roadmap.html">Roadmap</a></p></div>

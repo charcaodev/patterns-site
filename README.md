@@ -44,6 +44,14 @@ Download a release archive to run Java or C++ without installing a compiler. The
 
 Keep the launcher open while you practice. The address points to your own computer. After downloading, you can run all four languages offline without installing any language tools.
 
+## Back up and restore progress
+
+On the homepage, **Export progress** downloads a JSON file with completed problems, code drafts for each language, and custom inputs. Keep the file private. **Import progress** merges it with your current work. If drafts conflict, you can replace them with the imported versions or cancel the entire import. Refresh other open tabs after importing.
+
+The offline launcher saves automatically to `~/.patterns-site/progress.json` in your user home folder, outside the app directory. You can replace the app or change its port and keep your progress. On first launch, the app adds browser entries missing from the file. Existing file entries take priority. To migrate from an older version, start with the same browser profile and address or export from the old address first.
+
+A plain static server saves only in the current browser profile and site address. Export before switching browsers, clearing site data, or changing addresses. To enable file saving from a source checkout, use `python3 offline/launcher.py` instead of the static server.
+
 ## Work on the project
 
 - [Development and release instructions](docs/development.md)

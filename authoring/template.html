@@ -252,7 +252,7 @@ body.sizing-editor,body.sizing-editor *{cursor:row-resize!important;user-select:
 #results:not(:empty)+#custom{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:520px){#custom label{grid-template-columns:1fr;gap:3px}}
 </style>
-<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="progress.js"></script><script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <nav class="top" aria-label="Site"><div class="wrap">
@@ -333,7 +333,6 @@ thb.addEventListener("click",()=>{const n=curT()==="dark"?"light":"dark";documen
 const LV={E:"Easy",M:"Medium",H:"Hard"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let done={};try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
 const by={};for(const p of P)(by[p[4]]=by[p[4]]||[]).push(p);
 const max=Math.max(...C.map(c=>by[c[0]].length));
 const state={q:"",d:"",cl:false,hd:false};
@@ -359,7 +358,7 @@ function render(){
   list.innerHTML=html||'<p class="empty">No problems match. Clear the search or filters.</p>';
   document.getElementById("st").textContent=`${shown} of ${P.length} shown · ${stat()} done`;
 }
-const setDone=(id,on)=>{if(on)done[id]=1;else delete done[id];save();
+const setDone=(id,on)=>{if(on)done[id]=1;else delete done[id];practiceProgress.check(id,!!done[id]);
   const tr=list.querySelector(`tr[data-row="${id}"]`);if(tr){tr.classList.toggle("done",on);const c=tr.querySelector("input");if(c)c.checked=on}
   document.getElementById("st").textContent=document.getElementById("st").textContent.replace(/\d+ done$/,stat()+" done")};
 document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render()});
@@ -379,7 +378,7 @@ let cur=null,lastFocus=null,runId=0,active=null;
 const DATA={},CATOF={};for(const p of P)CATOF[p[0]]=p[4];
 const getProblem=id=>{const c=CATOF[id];if(DATA[c])return Promise.resolve(DATA[c][id]);
   return fetch(`__DIR__/${c}.json`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{DATA[c]=d;return d[id]})};
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set:practiceProgress.save,del(k){practiceProgress.save(k,null)}};
 /* Code is saved per problem and per language. Native languages use the local launcher. */
 const runner=window.practiceRunner||{};
 const LANGS={py:{name:"Python",key:"dpPy:",log:"print()"},js:{name:"JavaScript",key:"dpJs:",log:"console.log()"}};

@@ -118,7 +118,6 @@ def render(key, site, probs, solv, style, theme_head, theme_js, tabs):
     css = style.replace("</style>", CSS + ".sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n</style>")
     js = """<script>{
 const done=(()=>{try{return JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(e){return {}}})();
-const save=()=>{try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(e){}};
 const steps=[...document.querySelectorAll(".step")];
 function paint(){
   let all=0,dn=0,next=null;
@@ -139,7 +138,7 @@ function paint(){
   document.getElementById("rmstat").textContent=`${dn} of ${all} starter problems done`;
   document.getElementById("meter").style.setProperty("--p",(all?dn/all*100:0)+"%");
 }
-document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];save();paint()});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];practiceProgress.check(id,!!done[id]);paint()});
 addEventListener("storage",e=>{if(e.key!=="dpDone")return;let n={};try{n=JSON.parse(e.newValue||"{}")}catch(_){}for(const k in done)delete done[k];Object.assign(done,n);paint()});
 paint();
 }</script>"""

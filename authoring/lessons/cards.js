@@ -117,7 +117,7 @@ el("exercises").onchange=event=>{
   const {checked,dataset}=event.target,done=readProgress();
   if(checked)done[dataset.id]=1;
   else delete done[dataset.id];
-  try{localStorage.setItem("dpDone",JSON.stringify(done))}catch{}
+  practiceProgress.check(dataset.id,checked);
   event.target.closest("tr").classList.toggle("done",checked);
 };
 window.addEventListener("storage",updateProgress);

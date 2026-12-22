@@ -84,6 +84,7 @@ def site_files(bundle, work):
             shutil.copytree(folder, site / folder.name, ignore=shutil.ignore_patterns(".*"))
     shutil.copy2(SITE / "runner-config.js", site)
     shutil.copy2(SITE / "tree-preview.js", site)
+    shutil.copy2(SITE / "progress.js", site)
 
     npm = metadata(f"https://registry.npmjs.org/pyodide/{PYODIDE}")["dist"]
     algorithm, checksum = npm["integrity"].split("-", 1)

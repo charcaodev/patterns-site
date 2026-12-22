@@ -162,6 +162,7 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .desc p{margin:0 0 14px;max-width:70ch}
 .desc code,.ex code{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--raise);border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink)}
 .ex{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.tree-view{overflow:auto;max-height:280px;margin:8px 0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);text-align:center;color:var(--mute);font:12px/2 Inter,sans-serif;white-space:normal}
 .ex b{font-family:Inter,sans-serif;font-weight:600;color:var(--ink)}
 .work{display:flex;flex-direction:column;min-height:0;padding:12px max(2vw,14px);gap:10px}
 .edw{position:relative;flex:1 1 55%;min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
@@ -311,7 +312,7 @@ main.home{padding-top:0}
   .board svg{max-width:360px}
 }
 </style>
-<script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="progress.js"></script><script>try{const t=localStorage.getItem("dpTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <nav class="top" aria-label="Site"><div class="wrap">
@@ -488,7 +489,7 @@ el("exercises").onchange=event=>{
   const {checked,dataset}=event.target,done=readProgress();
   if(checked)done[dataset.id]=1;
   else delete done[dataset.id];
-  try{localStorage.setItem("dpDone",JSON.stringify(done))}catch{}
+  practiceProgress.check(dataset.id,checked);
   event.target.closest("tr").classList.toggle("done",checked);
 };
 window.addEventListener("storage",updateProgress);

@@ -274,7 +274,7 @@ function player(root,last,render){
   const tb=$("#prac");
   tb.innerHTML=P.map(([id,t,d,slug,why])=>`<tr data-row="${id}" class="${done[id]?"done":""}"><td class="ck"><input type="checkbox" data-id="${id}" ${done[id]?"checked":""} aria-label="Mark ${t} done"></td><td class="num id">${id}</td><td class="t"><a href="https://leetcode.com/problems/${slug}/" target="_blank" rel="noopener noreferrer">${t}</a><span class="why">${why}</span></td><td><span class="lv ${d}">${LV[d]}</span></td><td class="go"><a class="solve" href="prefix.html#p-${id}">Solve</a></td></tr>`).join("");
   tb.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;try{done=JSON.parse(localStorage.getItem("dpDone")||"{}")}catch(_){}
-    if(e.target.checked)done[id]=1;else delete done[id];try{localStorage.setItem("dpDone",JSON.stringify(done))}catch(_){}e.target.closest("tr").classList.toggle("done",e.target.checked)});
+    if(e.target.checked)done[id]=1;else delete done[id];practiceProgress.check(id,e.target.checked);e.target.closest("tr").classList.toggle("done",e.target.checked)});
 }
 }
 </script>
